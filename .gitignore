@@ -17,3 +17,9 @@ yarn-error.log
 /.fleet
 /.idea
 /.vscode
+
+# Testing environment
+.env.testing
+
+# Backup directory
+/resources_backup/

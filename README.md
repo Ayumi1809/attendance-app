@@ -1,66 +1,367 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# 勤怠管理アプリ（attendance-app）
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+## アプリケーション概要
 
-## About Laravel
+一般ユーザーの勤怠情報の登録・管理と、
+管理者による勤怠情報の確認・修正・承認を目的とした
+勤怠管理アプリケーションです。
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+COACHTECHの模擬案件として開発しています。
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+現在は開発途中であり、認証機能、データベース設計、
+各種画面の作成を中心に実装しています。
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## 環境構築
 
-## Learning Laravel
+### 前提条件
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+- Git
+- Docker Desktop
+- Docker Compose
+- Composer
+- PHP 8.2（ホスト側でComposerを実行する場合）
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+### 1. リポジトリのクローン
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+```bash
+git clone https://github.com/Ayumi1809/attendance-app.git
+cd attendance-app
+```
 
-## Laravel Sponsors
+### 2. 環境設定ファイルの作成
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+```bash
+cp .env.example .env
+```
 
-### Premium Partners
+### 3. 環境変数の設定
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
+.envファイルの該当項目を以下の内容に変更してください。
 
-## Contributing
+```env
+APP_NAME=AttendanceApp
+APP_ENV=local
+APP_DEBUG=true
+APP_URL=http://localhost:8081
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+DB_CONNECTION=mysql
+DB_HOST=mysql
+DB_PORT=3306
+DB_DATABASE=laravel
+DB_USERNAME=sail
+DB_PASSWORD=password
 
-## Code of Conduct
+APP_PORT=8081
+FORWARD_DB_PORT=3307
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+MAIL_MAILER=smtp
+MAIL_HOST=mailpit
+MAIL_PORT=1025
+MAIL_USERNAME=null
+MAIL_PASSWORD=null
+MAIL_ENCRYPTION=null
+MAIL_FROM_ADDRESS="hello@example.com"
+MAIL_FROM_NAME="${APP_NAME}"
 
-## Security Vulnerabilities
+FORWARD_MAILPIT_PORT=1026
+FORWARD_MAILPIT_DASHBOARD_PORT=8026
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+VITE_PORT=5174
+```
 
-## License
+※DB_PASSWORDはローカル開発用の設定例です。
+compose.yamlの設定と一致するように設定してください。
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+### 4. Composerパッケージのインストール
+
+```bash
+composer install
+```
+
+### 5. Dockerコンテナの起動
+
+Linux / WSL2環境では、コンテナ内のユーザー権限を
+設定するため、以下のコマンドを実行してください。
+
+```bash
+export WWWUSER=$(id -u)
+export WWWGROUP=$(id -g)
+```
+
+Dockerコンテナを起動します。
+
+```bash
+docker compose up -d
+```
+
+### 6. アプリケーションキーの生成
+
+```bash
+docker compose exec laravel.test php artisan key:generate
+```
+
+### 7. マイグレーションの実行
+
+```bash
+docker compose exec laravel.test php artisan migrate
+```
+
+マイグレーションの実行状態を確認する場合
+
+```bash
+docker compose exec laravel.test php artisan migrate:status
+```
+
+### 8. フロントエンドのパッケージインストール
+
+```bash
+docker compose exec laravel.test npm ci
+```
+
+### 9. フロントエンドのビルド
+
+```bash
+docker compose exec laravel.test npm run build
+```
+
+### 10. アプリケーションへのアクセス
+
+ブラウザで以下のURLにアクセスしてください。
+
+http://localhost:8081/
+
+### Dockerコンテナの停止
+
+```bash
+docker compose down
+```
+
+## 使用技術
+
+### バックエンド
+
+- PHP 8.2.34
+- Laravel 10.50.3
+- Laravel Fortify 1.36.2
+- Laravel Sanctum 3.3.3
+
+### フロントエンド
+
+- HTML
+- CSS
+- Blade
+- Vite
+
+### データベース
+
+- MySQL 8.4.11
+
+### 開発環境
+
+- Docker
+- Docker Compose
+- Laravel Sail 1.68.0
+- phpMyAdmin
+- Mailpit
+- Ubuntu / WSL2
+- Visual Studio Code
+
+### テスト
+
+- PHPUnit 10.5.66
+
+### バージョン管理
+
+- Git
+- GitHub
+
+※上記のバージョンは2026年12月3日時点の
+開発環境で確認したものです。
+
+## ER図
+
+ER図は以下のファイルに記載しています。
+
+[ER図（er.drawio）](./er.drawio)
+
+draw.ioまたはdiagrams.netで確認できます。
+
+### 主要テーブル
+
+| テーブル名 | 概要 |
+| --- | --- |
+| users | ユーザー情報 |
+| attendance_records | 勤怠情報 |
+| breaks | 休憩時間情報 |
+| applications | 勤怠修正申請情報 |
+| application_breaks | 休憩時間の修正申請情報 |
+
+## 機能概要
+
+以下は本アプリケーションの実装予定を含む機能一覧です。
+
+### 一般ユーザー機能
+
+- 会員登録
+- ログイン
+- ログアウト
+- メール認証
+- 勤怠打刻
+- 出勤・退勤時間の登録
+- 休憩開始・終了時間の登録
+- 勤怠一覧の確認
+- 勤怠詳細の確認
+- 勤怠修正申請
+- 修正申請一覧の確認
+
+### 管理者機能
+
+- 管理者ログイン
+- 管理者ログアウト
+- 日次勤怠一覧の確認
+- 勤怠詳細の確認・修正
+- スタッフ一覧の確認
+- スタッフ別月次勤怠一覧の確認
+- 修正申請一覧の確認
+- 修正申請の承認
+
+### 応用機能
+
+- メール認証
+- CSV出力
+- マイ勤怠レポート
+- 勤怠情報API
+
+## 実装状況
+
+2026年12月3日時点の実装状況です。
+
+### 実装済み・作成済み
+
+- ER図の作成
+- データベース設計
+- マイグレーションファイルの作成
+- モデルの作成
+- モデルのリレーション設定
+- Laravel Fortifyの導入
+- 一般ユーザーの会員登録機能
+- 一般ユーザーのログイン機能
+- 一般ユーザーのログアウト機能
+- 会員登録・ログイン時のバリデーション
+- 認証済みユーザーの勤怠打刻画面へのアクセス制御
+- 勤怠打刻画面への日付・時刻の表示処理
+- 一般ユーザー用Bladeテンプレートの作成
+- 管理者用Bladeテンプレートの作成
+- 各画面のCSS作成
+- 認証機能のテストコード作成
+
+### 実装途中・今後の実装予定
+
+- メール認証機能の最終確認
+- 勤務ステータスの動的判定
+- 出勤・退勤処理
+- 休憩開始・終了処理
+- 勤怠情報のデータベースへの保存
+- 勤怠一覧・詳細機能
+- 勤怠修正申請機能
+- 修正申請一覧機能
+- 管理者認証機能
+- 管理者による勤怠管理機能
+- スタッフ別勤怠管理機能
+- 修正申請の承認機能
+- CSV出力機能
+- マイ勤怠レポート機能
+- 勤怠情報API
+- 各機能のテストおよび動作確認
+
+※現在、勤怠打刻画面の勤務ステータスは
+「勤務外」の固定表示となっています。
+
+※本アプリケーションは開発途中です。
+画面が作成されている機能についても、
+データベースとの連携や処理が未実装の場合があります。
+
+## テスト
+
+PHPUnitを使用してテストを行います。
+
+### テスト用データベースの準備
+
+Laravel Sailの初期化スクリプトにより、
+MySQLの初回初期化時にテスト用データベースが
+作成される構成となっています。
+
+- データベース名：testing
+- 接続ユーザー：sail
+
+testingデータベースが存在しない場合は、
+phpMyAdminなどを使用して作成し、
+接続ユーザーに必要な権限を付与してください。
+
+テスト実行前に、開発用データベースではなく
+テスト専用データベースに接続することを確認してください。
+
+### 会員登録テスト
+
+```bash
+docker compose exec -e APP_ENV=testing -e DB_CONNECTION=mysql -e DB_DATABASE=testing laravel.test php artisan test tests/Feature/Auth/RegisterTest.php
+```
+
+### ログインテスト
+
+```bash
+docker compose exec -e APP_ENV=testing -e DB_CONNECTION=mysql -e DB_DATABASE=testing laravel.test php artisan test tests/Feature/Auth/LoginTest.php
+```
+
+### ログアウトテスト
+
+```bash
+docker compose exec -e APP_ENV=testing -e DB_CONNECTION=mysql -e DB_DATABASE=testing laravel.test php artisan test tests/Feature/Auth/LogoutTest.php
+```
+
+### 認証機能のテストをまとめて実行
+
+```bash
+docker compose exec -e APP_ENV=testing -e DB_CONNECTION=mysql -e DB_DATABASE=testing laravel.test php artisan test tests/Feature/Auth
+```
+
+### 全テストの実行
+
+```bash
+docker compose exec -e APP_ENV=testing -e DB_CONNECTION=mysql -e DB_DATABASE=testing laravel.test php artisan test
+```
+
+## URL
+
+### アプリケーション
+
+| 画面 | URL |
+| --- | --- |
+| トップページ | http://localhost:8081/ |
+| 会員登録 | http://localhost:8081/register |
+| ログイン | http://localhost:8081/login |
+| 勤怠打刻画面 | http://localhost:8081/attendance |
+
+※勤怠打刻画面へのアクセスにはログインが必要です。
+
+### 開発用サービス
+
+| サービス | URL |
+| --- | --- |
+| phpMyAdmin | http://localhost:8082/ |
+| Mailpit | http://localhost:8026/ |
+
+### ポート番号
+
+| サービス | ホスト側 | コンテナ側 |
+| --- | --- | --- |
+| Laravel | 8081 | 80 |
+| MySQL | 3307 | 3306 |
+| phpMyAdmin | 8082 | 80 |
+| Mailpit SMTP | 1026 | 1025 |
+| Mailpit Web UI | 8026 | 8025 |
+| Vite | 5174 | 5174 |
+
+## GitHub
+
+https://github.com/Ayumi1809/attendance-app
